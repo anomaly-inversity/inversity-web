@@ -53,6 +53,8 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
+		"@embedpdf/engine": "^3.6.0",
+		"@embedpdf/svelte": "^3.6.0",
 		"moment": "^2.31.0"
 	}
 }
