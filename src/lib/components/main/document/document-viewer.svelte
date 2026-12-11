@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DocumentGate, Viewer, type OpenInput } from '@embedpdf/svelte/runtime';
+	import { DocumentGate, Viewer } from '@embedpdf/svelte/runtime';
 	import { interactionPlugin } from '@embedpdf/svelte/interaction';
 	import { RenderLayer, renderPlugin } from '@embedpdf/svelte/render';
 	import { SelectionLayer, selectionPlugin } from '@embedpdf/svelte/selection';
@@ -11,7 +11,11 @@
 
 	const engine = localEngine();
 	const plugins = [
-		stagePlugin(),
+		stagePlugin({
+			zoom: {
+				mode: 'fit-page'
+			}
+		}),
 		renderPlugin(),
 		interactionPlugin(),
 		selectionPlugin(),
