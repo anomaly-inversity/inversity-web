@@ -63,7 +63,7 @@
 					type="button"
 					size="lg"
 					role="link"
-					href="/register"
+					href="/doc"
 					class="rounded-full px-6 py-5 text-lg uppercase"
 				>
 					Get Started

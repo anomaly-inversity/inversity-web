@@ -23,6 +23,17 @@
 
 	let orderBy = $state<string>('name-asc');
 	let dateRange = $state<[string, string]>();
+
+	$effect.pre(() => {
+		const savedLayout = localStorage.getItem('layout');
+		if (['grid', 'list'].includes(savedLayout || '')) {
+			layout = savedLayout as Layout;
+		}
+	});
+
+	$effect(() => {
+		localStorage.setItem('layout', layout);
+	});
 </script>
 
 <div class="mx-auto flex w-5xl max-w-full flex-1 flex-col p-4 px-4! md:p-10">
