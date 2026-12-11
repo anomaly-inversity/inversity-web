@@ -46,9 +46,9 @@
 <Header />
 <div class="relative">
 	<div class="mx-auto mt-10 max-w-5xl px-4 py-20">
-		<div
-			class="absolute top-0 right-0 bottom-0 left-0 bg-[radial-gradient(#0093c155_1px,transparent_1px)] bg-size-[24px_24px]"
-		></div>
+		<!-- <div -->
+		<!-- 	class="absolute top-0 right-0 bottom-0 left-0 bg-[radial-gradient(#0093c155_1px,transparent_1px)] bg-size-[24px_24px]" -->
+		<!-- ></div> -->
 		<div class="relative">
 			<div class="text-center text-5xl font-bold md:text-6xl">
 				<div>AI-Powered Document</div>
