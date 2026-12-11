@@ -36,7 +36,7 @@
 	});
 </script>
 
-<div class="mx-auto flex w-5xl max-w-full flex-1 flex-col p-4 px-4! md:p-10">
+<div class="mx-auto flex w-6xl max-w-full flex-1 flex-col p-4 px-4! md:p-10">
 	<div class="flex items-center justify-between">
 		<div class="text-2xl font-semibold">My Documents</div>
 		<ButtonGroup>

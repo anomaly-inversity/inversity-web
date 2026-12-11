@@ -49,6 +49,6 @@ export default defineConfig({
 		]
 	},
 	ssr: {
-		noExternal: ['bits-ui', '@embedpdf']
+		noExternal: ['bits-ui', '@embedpdf', 'layerchart']
 	}
 });

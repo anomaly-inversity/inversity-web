@@ -18,14 +18,14 @@
 		{#each Array.from({ length: 3 }) as _, i (i)}
 			<Table.Row>
 				<Table.Cell>
-					<div class="flex items-center gap-2">
+					<a href="/doc/{i + 1}" class="flex items-center gap-2">
 						<img
 							src={i == 0 ? '/image/icon/doc.png' : '/image/icon/pdf.png'}
 							alt="File {i + 1}.pdf"
 							class="size-4"
 						/>
 						File {i + 1}.pdf
-					</div>
+					</a>
 				</Table.Cell>
 				<Table.Cell class="text-sm text-muted-foreground">
 					<div class="flex items-center gap-1">
@@ -35,7 +35,7 @@
 				</Table.Cell>
 				<Table.Cell class="text-muted-foreground">{formatDate(new Date())}</Table.Cell>
 				<Table.Cell class="text-muted-foreground">-</Table.Cell>
-				<Table.Cell>
+				<Table.Cell class="text-right">
 					<DocumentActions />
 				</Table.Cell>
 			</Table.Row>

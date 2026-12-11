@@ -55,6 +55,7 @@
 	"dependencies": {
 		"@embedpdf/engine": "^3.6.0",
 		"@embedpdf/svelte": "^3.6.0",
+		"layerchart": "^2.16.0",
 		"moment": "^2.31.0"
 	}
 }

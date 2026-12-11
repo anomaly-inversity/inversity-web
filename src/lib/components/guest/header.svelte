@@ -6,7 +6,7 @@
 </script>
 
 <div class="sticky top-0 right-0 left-0 z-30 w-full border-b bg-background/20 backdrop-blur-lg">
-	<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+	<div class="mx-auto flex h-16 w-6xl max-w-full items-center justify-between px-4">
 		<a href="/" class="flex items-center gap-2">
 			<Icon />
 			<div class="text-xl font-semibold">{app.name}</div>

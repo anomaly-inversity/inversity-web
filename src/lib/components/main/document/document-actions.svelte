@@ -11,19 +11,27 @@
 	import * as DropdownMenu from '../../ui/dropdown-menu';
 
 	interface Props {
+		inDetail?: boolean;
 		onSeeDetail?: () => void;
 		onDownload?: () => void;
 		onRename?: () => void;
 		onDelete?: () => void;
 	}
 
-	let { onSeeDetail, onDownload, onRename, onDelete }: Props = $props();
+	let { inDetail, onSeeDetail, onDownload, onRename, onDelete }: Props = $props();
 
-	const actions: [string, (() => void) | undefined, LucideIcon][] = $derived([
-		['Show Detail', onSeeDetail, EyeIcon],
-		['Download', onDownload, DownloadIcon],
-		['Rename', onRename, FilePenIcon]
-	]);
+	const actions: [string, (() => void) | undefined, LucideIcon][] = $derived(
+		inDetail
+			? [
+					['Download', onDownload, DownloadIcon],
+					['Rename', onRename, FilePenIcon]
+				]
+			: [
+					['Show Detail', onSeeDetail, EyeIcon],
+					['Download', onDownload, DownloadIcon],
+					['Rename', onRename, FilePenIcon]
+				]
+	);
 </script>
 
 <DropdownMenu.Root>
