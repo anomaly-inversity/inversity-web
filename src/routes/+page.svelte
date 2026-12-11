@@ -64,7 +64,7 @@
 					size="lg"
 					role="link"
 					href="/doc"
-					class="rounded-full px-6 py-5 text-lg uppercase"
+					class="rounded-full px-6 py-5 text-base uppercase"
 				>
 					Get Started
 					<ArrowRightIcon />
