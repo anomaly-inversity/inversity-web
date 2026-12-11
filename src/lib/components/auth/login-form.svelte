@@ -27,7 +27,7 @@
 					Forgot your password?
 				</a>
 			</div>
-			<Input id="password" type="password" required />
+			<Input id="password" placeholder="********" type="password" required />
 		</Field>
 		<Field>
 			<Button type="submit">Login</Button>

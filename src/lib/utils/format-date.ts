@@ -11,6 +11,6 @@ export function formatDate(date: string | Date | undefined | null) {
 	} else if (diffDay <= 7) {
 		return `${diffDay} days ago`;
 	} else {
-		return current.format('dd MMMM YYYY');
+		return current.format('DD MMMM YYYY');
 	}
 }

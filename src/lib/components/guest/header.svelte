@@ -7,10 +7,10 @@
 
 <div class="sticky top-0 right-0 left-0 z-30 w-full border-b bg-background/20 backdrop-blur-lg">
 	<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-		<div class="flex items-center gap-2">
+		<a href="/" class="flex items-center gap-2">
 			<Icon />
 			<div class="text-xl font-semibold">{app.name}</div>
-		</div>
+		</a>
 		<div class="flex items-center gap-2">
 			<ThemeSwitcher />
 			<Button type="button" variant="ghost" size="lg" role="link" href="/login">Login</Button>
