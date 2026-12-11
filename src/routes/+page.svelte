@@ -44,35 +44,42 @@
 </script>
 
 <Header />
-<div class="mx-auto max-w-5xl px-4 py-20">
-	<div class="text-center text-5xl font-bold md:text-6xl">
-		<div>AI-Powered Document</div>
-		<div class="text-primary">Review Workflow</div>
-	</div>
-	<div class="mt-10 max-w-2xl text-center text-muted-foreground">
-		Streamline your document processing with intelligent AI generation detection, automated
-		summaries, and smart revision compliance checks.
-	</div>
-	<div class="mt-10 flex justify-center">
-		<Button
-			type="button"
-			size="lg"
-			role="link"
-			href="/register"
-			class="rounded-full px-6 py-5 text-lg"
-		>
-			Get Started
-			<ArrowRightIcon />
-		</Button>
+<div class="relative">
+	<div class="mx-auto mt-10 max-w-5xl px-4 py-20">
+		<div
+			class="absolute top-0 right-0 bottom-0 left-0 bg-[radial-gradient(#0093c155_1px,transparent_1px)] bg-size-[24px_24px]"
+		></div>
+		<div class="relative">
+			<div class="text-center text-5xl font-bold md:text-6xl">
+				<div>AI-Powered Document</div>
+				<div class="text-primary">Review Workflow</div>
+			</div>
+			<div class="mx-auto mt-10 max-w-2xl text-center text-muted-foreground">
+				Streamline your document processing with intelligent AI generation detection, automated
+				summaries, and smart revision compliance checks.
+			</div>
+			<div class="mt-10 flex justify-center">
+				<Button
+					type="button"
+					size="lg"
+					role="link"
+					href="/register"
+					class="rounded-full px-6 py-5 text-lg uppercase"
+				>
+					Get Started
+					<ArrowRightIcon />
+				</Button>
+			</div>
+		</div>
 	</div>
 </div>
-<div class="mx-auto max-w-5xl px-4">
+<div class="mx-auto mt-10 max-w-5xl px-4">
 	<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 		{#each features as feature, i (i)}
-			<Card class="bg-muted p-5 py-8">
+			<Card class="bg-muted/35 p-5 py-8">
 				<CardHeader>
 					<div class="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary/20">
-						<svelte:component this={feature.icon} class="size-5 text-primary" />
+						<feature.icon class="size-5 text-primary" />
 					</div>
 					<CardTitle class="font-semibold">{feature.title}</CardTitle>
 				</CardHeader>

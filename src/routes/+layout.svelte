@@ -2,6 +2,7 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
+	import ThemeProvider from '#lib/context/theme/theme-provider.svelte';
 
 	let { children }: LayoutProps = $props();
 </script>
@@ -11,5 +12,7 @@
 </svelte:head>
 
 <div class="flex min-h-screen flex-col antialiased">
-	{@render children()}
+	<ThemeProvider>
+		{@render children()}
+	</ThemeProvider>
 </div>

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { GalleryVerticalEndIcon } from '@lucide/svelte';
 	import type { LayoutProps } from '../$types';
 	import { app } from '#lib/constant/app.ts';
+	import Icon from '#lib/components/app/icon.svelte';
 
 	let { children }: LayoutProps = $props();
 </script>
@@ -10,11 +10,7 @@
 	<div class="flex flex-col gap-4 p-6 md:p-10">
 		<div class="flex justify-center gap-2 md:justify-start">
 			<a href="/" class="flex items-center gap-2 font-medium">
-				<div
-					class="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground"
-				>
-					<GalleryVerticalEndIcon class="size-4" />
-				</div>
+				<Icon />
 				{app.name}
 			</a>
 		</div>
@@ -24,5 +20,7 @@
 			</div>
 		</div>
 	</div>
-	<div class="relative hidden bg-linear-to-br from-primary to-primary/50 lg:block"></div>
+	<div
+		class="relative hidden items-center justify-center bg-linear-to-tl from-primary via-sky-400 to-primary/50 lg:flex"
+	></div>
 </div>

@@ -1,16 +1,18 @@
 <script lang="ts">
 	import { app } from '#lib/constant/app.ts';
-	import { BrainIcon } from '@lucide/svelte';
 	import { Button } from '../ui/button';
+	import Icon from '../app/icon.svelte';
+	import ThemeSwitcher from '../app/theme-switcher.svelte';
 </script>
 
-<div class="w-full border-b">
-	<div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+<div class="sticky top-0 right-0 left-0 z-30 w-full border-b bg-background/20 backdrop-blur-lg">
+	<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
 		<div class="flex items-center gap-2">
-			<BrainIcon class="size-8 text-primary" />
+			<Icon />
 			<div class="text-xl font-semibold">{app.name}</div>
 		</div>
 		<div class="flex items-center gap-2">
+			<ThemeSwitcher />
 			<Button type="button" variant="ghost" size="lg" role="link" href="/login">Login</Button>
 			<Button type="button" size="lg" role="link" href="/register">Sign Up</Button>
 		</div>
