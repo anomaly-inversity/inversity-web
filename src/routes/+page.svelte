@@ -1,2 +1,86 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script>
+	import Footer from '#lib/components/guest/footer.svelte';
+	import Header from '#lib/components/guest/header.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import CardContent from '#lib/components/ui/card/card-content.svelte';
+	import CardDescription from '#lib/components/ui/card/card-description.svelte';
+	import CardHeader from '#lib/components/ui/card/card-header.svelte';
+	import CardTitle from '#lib/components/ui/card/card-title.svelte';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import {
+		ArrowRightIcon,
+		BookOpenIcon,
+		BrainIcon,
+		FileCheckIcon,
+		UsersIcon
+	} from '@lucide/svelte';
+
+	const features = [
+		{
+			icon: UsersIcon,
+			title: 'Auth & Workspaces',
+			description:
+				'Create workspaces, invite team members with secure codes, and manage roles (Admin, Reviewer, User) for streamlined collaboration.'
+		},
+		{
+			icon: FileCheckIcon,
+			title: 'Core Workflow',
+			description:
+				'Manage master data, submit documents to specific reviewers, and track the entire review lifecycle from request to approval.'
+		},
+		{
+			icon: BookOpenIcon,
+			title: 'AI Document Processing',
+			description:
+				'Automated PDF reading, summarization, and advanced AI-generation detection to ensure document authenticity.'
+		},
+		{
+			icon: BrainIcon,
+			title: 'Advanced AI & Review',
+			description:
+				'Get AI-recommended revisions, chat directly with your documents, and automatically verify if requested changes exist in new versions.'
+		}
+	];
+</script>
+
+<Header />
+<div class="mx-auto max-w-5xl px-4 py-20">
+	<div class="text-center text-5xl font-bold md:text-6xl">
+		<div>AI-Powered Document</div>
+		<div class="text-primary">Review Workflow</div>
+	</div>
+	<div class="mt-10 max-w-2xl text-center text-muted-foreground">
+		Streamline your document processing with intelligent AI generation detection, automated
+		summaries, and smart revision compliance checks.
+	</div>
+	<div class="mt-10 flex justify-center">
+		<Button
+			type="button"
+			size="lg"
+			role="link"
+			href="/register"
+			class="rounded-full px-6 py-5 text-lg"
+		>
+			Get Started
+			<ArrowRightIcon />
+		</Button>
+	</div>
+</div>
+<div class="mx-auto max-w-5xl px-4">
+	<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+		{#each features as feature, i (i)}
+			<Card class="bg-muted p-5 py-8">
+				<CardHeader>
+					<div class="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary/20">
+						<svelte:component this={feature.icon} class="size-5 text-primary" />
+					</div>
+					<CardTitle class="font-semibold">{feature.title}</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<CardDescription>{feature.description}</CardDescription>
+				</CardContent>
+			</Card>
+		{/each}
+	</div>
+</div>
+<Footer />
