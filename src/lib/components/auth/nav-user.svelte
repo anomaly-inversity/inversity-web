@@ -1,7 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import * as DropdownMenu from "../ui/dropdown-menu";
-  import { GalleryVerticalEndIcon, LogOutIcon } from "@lucide/svelte";
+  import {
+    GalleryVerticalEndIcon,
+    HouseIcon,
+    LogOutIcon,
+  } from "@lucide/svelte";
   import { goto } from "$app/navigation";
   import type { User } from "#lib/type/entity.js";
   import * as Avatar from "../ui/avatar";
@@ -34,10 +38,15 @@
       </div>
     </DropdownMenu.Label>
     <DropdownMenu.Separator />
+    <DropdownMenu.Item onclick={() => goto("/")}>
+      <HouseIcon />
+      Home
+    </DropdownMenu.Item>
     <DropdownMenu.Item onclick={() => goto("/doc")}>
       <GalleryVerticalEndIcon />
       Dashboard
     </DropdownMenu.Item>
+    <DropdownMenu.Separator />
     <DropdownMenu.Item onclick={onLogout}>
       <LogOutIcon />
       <span class="text-destructive!">Log Out</span>
