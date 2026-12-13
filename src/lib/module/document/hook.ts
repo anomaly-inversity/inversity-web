@@ -1,0 +1,42 @@
+import type {
+  CreateDocument,
+  DocumentsParams,
+} from "#lib/module/document/schema.ts";
+import { documentService } from "#lib/module/document/service.ts";
+import { createMutation, createQuery } from "@tanstack/svelte-query";
+
+export function useGetDocuments(params: DocumentsParams = {}) {
+  const query = createQuery(() => ({
+    queryKey: ["get-documents", params.orderBy, params.dateRange?.toString()],
+    queryFn: async () => {
+      return await documentService.getAll(params);
+    },
+  }));
+
+  return { query };
+}
+
+export function useCreateDocument() {
+  const mutation = createMutation(() => ({
+    mutationKey: ["create-document"],
+    mutationFn: async (data: CreateDocument) => {
+      return await documentService.create(data);
+    },
+  }));
+
+  return { mutation };
+}
+
+export function useGetDocumentDetail({
+  documentId,
+}: { documentId?: string } = {}) {
+  const query = createQuery(() => ({
+    queryKey: ["get-document-detail", documentId],
+    enabled: !!documentId,
+    queryFn: async () => {
+      return await documentService.getDetail(documentId!);
+    },
+  }));
+
+  return { query };
+}
