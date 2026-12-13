@@ -8,7 +8,7 @@
   import CardTitle from "#lib/components/ui/card/card-title.svelte";
   import Card from "#lib/components/ui/card/card.svelte";
   import { getAuth } from "#lib/context/auth/auth-context.ts";
-  import { useAuthenticate } from "#lib/hooks/api/auth.ts";
+  import { useAuthenticate } from "#lib/module/auth/hook.ts";
   import { goto } from "$app/navigation";
   import {
     ArrowRightIcon,

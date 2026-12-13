@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { useGetSession } from "#lib/hooks/api/auth.ts";
-  import { useGetProfile } from "#lib/hooks/api/profile.ts";
   import type { Snippet } from "svelte";
   import { setAuth, type AuthContext } from "./auth-context";
+  import { useGetProfile } from "#lib/module/profile/hook.ts";
+  import { useGetSession } from "#lib/module/auth/hook.ts";
 
   interface Props {
     children: Snippet;
@@ -41,7 +41,7 @@
   });
 
   $effect(() => {
-    if (query.data) {
+    if (query.data && query.data.data) {
       canGetProfile = false;
       authCtx.setUser(query.data.data.profile);
     }

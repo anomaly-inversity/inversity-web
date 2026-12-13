@@ -3,10 +3,10 @@
   import { Button } from "../ui/button";
   import Icon from "../app/icon.svelte";
   import ThemeSwitcher from "../app/theme-switcher.svelte";
-  import { useAuthenticate } from "#lib/hooks/api/auth.ts";
   import { getAuth } from "#lib/context/auth/auth-context.ts";
   import NavUser from "../auth/nav-user.svelte";
   import * as Avatar from "../ui/avatar";
+  import { useAuthenticate } from "#lib/module/auth/hook.ts";
 
   const auth = getAuth();
 
