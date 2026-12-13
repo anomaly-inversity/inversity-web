@@ -1,9 +1,10 @@
 <script lang="ts">
   import { DotIcon } from "@lucide/svelte";
   import DocumentActions from "./document-actions.svelte";
-  import { formatDate } from "#lib/utils/format-date.ts";
   import type { Document } from "#lib/type/entity.js";
   import { documentStatusIndicatorBg } from "#lib/constant/document.ts";
+  import { formatDate } from "#lib/utils/format.ts";
+  import { storageUrl } from "#lib/utils/storage.ts";
 
   interface Props {
     documents: Document[];
@@ -46,7 +47,9 @@
       </div>
       <a href="/doc/{document.id}">
         <img
-          src={document.thumbnailPath || "/image/fallback.jpg"}
+          src={document.thumbnailPath
+            ? storageUrl(document.thumbnailPath)
+            : "/image/fallback.jpg"}
           alt=""
           class="mt-3 h-44 w-full rounded-lg bg-muted object-cover object-center outline-none"
         />

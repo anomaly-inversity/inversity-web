@@ -1,7 +1,7 @@
 <script lang="ts">
   import { documentStatusIndicatorBg } from "#lib/constant/document.ts";
   import type { Document } from "#lib/type/entity.js";
-  import { formatDate } from "#lib/utils/format-date.ts";
+  import { formatBytes, formatDate } from "#lib/utils/format.ts";
   import * as Table from "../../ui/table";
   import DocumentActions from "./document-actions.svelte";
 
@@ -51,7 +51,9 @@
           >{formatDate(document.createdAt)}</Table.Cell
         >
         <Table.Cell class="text-muted-foreground"
-          >{document.fileSize || "-"}</Table.Cell
+          >{document.fileSize
+            ? formatBytes(document.fileSize)
+            : "-"}</Table.Cell
         >
         <Table.Cell class="text-right">
           <DocumentActions />
