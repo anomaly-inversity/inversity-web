@@ -8,7 +8,7 @@
   import NavUser from "../auth/nav-user.svelte";
   import * as Avatar from "../ui/avatar";
 
-  let { user } = getAuth();
+  const auth = getAuth();
 
   const { signIn } = useAuthenticate();
   async function getStarted() {
@@ -28,12 +28,12 @@
     </a>
     <div class="flex items-center gap-2">
       <ThemeSwitcher />
-      {#if user}
-        <NavUser {user}>
+      {#if auth.user}
+        <NavUser user={auth.user}>
           {#snippet trigger()}
             <Avatar.Root>
               <Avatar.Fallback class="font-semibold">
-                {user.name.slice(0, 1).toUpperCase()}
+                {auth.user?.name.slice(0, 1).toUpperCase()}
               </Avatar.Fallback>
             </Avatar.Root>
           {/snippet}

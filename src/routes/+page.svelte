@@ -46,10 +46,10 @@
   ];
 
   const { signIn } = useAuthenticate();
-  let { user } = getAuth();
+  const auth = getAuth();
 
   async function handleGetStarted() {
-    if (user) {
+    if (auth.user) {
       goto("/doc");
     } else {
       await signIn();

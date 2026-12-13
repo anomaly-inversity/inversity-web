@@ -9,14 +9,14 @@
   }
 
   let canGetProfile = $state(false);
-  let authCtx: AuthContext = $state({
+  let authCtx = $state<AuthContext>({
     user: null,
     setUser: (v) => {
-      authCtx.user = v as any;
+      authCtx.user = v;
     },
     session: null,
     setSession: (v) => {
-      authCtx.session = v as any;
+      authCtx.session = v;
     },
   });
 
