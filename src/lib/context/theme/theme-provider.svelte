@@ -21,8 +21,8 @@
 
   let themeCtx = $state<ThemeState>({
     current: typeof window != "undefined" ? getSavedTheme() : ("" as Theme),
-    toggle() {
-      this.current = this.current == "light" ? "dark" : "light";
+    toggle: () => {
+      themeCtx.current = themeCtx.current == "light" ? "dark" : "light";
     },
   });
 

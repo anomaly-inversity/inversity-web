@@ -1,3 +1,4 @@
+import type { User } from "#lib/type/entity.js";
 import type { StripEmptyObjects } from "better-auth";
 import { createContext } from "svelte";
 
@@ -21,11 +22,13 @@ export type AuthContextSession = {
     ipAddress?: string | null | undefined;
     userAgent?: string | null | undefined;
   }>;
-} | null;
+};
 
 export type AuthContext = {
-  session: AuthContextSession;
+  session: AuthContextSession | null;
+  user: User | null;
   setSession: (session: AuthContextSession | null) => any;
+  setUser: (user: User | null) => any;
 };
 
 export const [getAuth, setAuth] = createContext<AuthContext>();

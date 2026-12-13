@@ -6,7 +6,7 @@ export function useAuthenticate() {
 
     const data = await auth.signIn.social({
       provider: "google",
-      newUserCallbackURL: `${origin}/register`,
+      callbackURL: `${origin}/doc`,
     });
 
     return data;

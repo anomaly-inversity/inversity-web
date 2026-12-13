@@ -4,6 +4,11 @@
   import Icon from "../app/icon.svelte";
   import ThemeSwitcher from "../app/theme-switcher.svelte";
   import { useAuthenticate } from "#lib/hooks/api/auth.ts";
+  import { getAuth } from "#lib/context/auth/auth-context.ts";
+  import NavUser from "../auth/nav-user.svelte";
+  import * as Avatar from "../ui/avatar";
+
+  let { user } = getAuth();
 
   const { signIn } = useAuthenticate();
   async function getStarted() {
@@ -23,14 +28,26 @@
     </a>
     <div class="flex items-center gap-2">
       <ThemeSwitcher />
-      <Button
-        class="cursor-pointer"
-        type="button"
-        size="lg"
-        onclick={getStarted}
-      >
-        Get Started
-      </Button>
+      {#if user}
+        <NavUser {user}>
+          {#snippet trigger()}
+            <Avatar.Root>
+              <Avatar.Fallback class="font-semibold">
+                {user.name.slice(0, 1).toUpperCase()}
+              </Avatar.Fallback>
+            </Avatar.Root>
+          {/snippet}
+        </NavUser>
+      {:else}
+        <Button
+          class="cursor-pointer"
+          type="button"
+          size="lg"
+          onclick={getStarted}
+        >
+          Get Started
+        </Button>
+      {/if}
     </div>
   </div>
 </div>
