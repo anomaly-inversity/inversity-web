@@ -5,21 +5,64 @@
   import DocumentViewer from "#lib/components/main/document/document-viewer.svelte";
   import * as Card from "#lib/components/ui/card/index.ts";
   import Separator from "#lib/components/ui/separator/separator.svelte";
-  import { useGetDocumentDetail } from "#lib/module/document/hook.ts";
+  import {
+    useGetDocumentDetail,
+    useRebuildDocument,
+    useUpdateDocument,
+  } from "#lib/module/document/hook.ts";
   import { formatDate } from "#lib/utils/format.ts";
-  import { CircleCheckIcon, DotIcon, LoaderCircleIcon } from "@lucide/svelte";
+  import {
+    BrainIcon,
+    CircleCheckIcon,
+    DotIcon,
+    LoaderCircleIcon,
+  } from "@lucide/svelte";
   import { documentStatusIndicatorBg } from "#lib/constant/document.ts";
   import { storageUrl } from "#lib/utils/storage.ts";
   import DocumentAiPrediction from "#lib/components/main/document/detail/document-ai-prediction.svelte";
   import type { Document } from "#lib/type/entity.js";
   import Progress from "#lib/components/ui/progress/progress.svelte";
+  import DocumentRenameDialog from "#lib/components/main/document/document-rename-dialog.svelte";
+  import DocumentRebuildDialog from "#lib/components/main/document/document-rebuild-dialog.svelte";
+  import * as Empty from "#lib/components/ui/empty/index.ts";
 
   const id = page.params.id;
   const { query } = useGetDocumentDetail({ documentId: id });
+  const { mutation: rebuildMutation } = useRebuildDocument();
+  const { mutation: updateMutation } = useUpdateDocument();
 
   let document = $state<Document | null>(null);
   let events = $state<any[]>([]);
   let progress = $state<number>(0);
+  let showRenameDialog = $state(false);
+  let showRebuildDialog = $state(false);
+  let isProcessing = $derived(
+    ["pending", "inProgress"].includes(document?.status || "pending"),
+  );
+
+  async function handleRebuild() {
+    if (document) {
+      await rebuildMutation.mutateAsync({ id: document.id });
+      showRebuildDialog = false;
+    }
+  }
+
+  async function handleRename(v: any) {
+    if (document) {
+      await updateMutation.mutateAsync({ id: document.id, title: v.title });
+      document.title = v.title;
+      showRenameDialog = false;
+    }
+  }
+
+  async function handleDownload() {
+    if (document) {
+      const a = window.document.createElement("a");
+      a.href = storageUrl(document.filePath);
+      a.target = "_blank";
+      a.click();
+    }
+  }
 
   $effect(() => {
     if (query.data?.data?.document) document = query.data?.data?.document;
@@ -78,7 +121,12 @@
           />
           <div class="text-2xl font-semibold">{document.title}</div>
         </div>
-        <DocumentActions inDetail />
+        <DocumentActions
+          inDetail
+          onRebuild={() => (showRebuildDialog = true)}
+          onRename={() => (showRenameDialog = true)}
+          onDownload={handleDownload}
+        />
       </div>
       <div class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
         <div class="flex items-center gap-1">
@@ -107,7 +155,7 @@
         </Card.Root>
       </div>
       <div class="w-full lg:w-sm flex flex-col gap-3">
-        {#if events.length > 0}
+        {#if isProcessing}
           <Card.Root>
             <Card.Header>
               <Card.Title>
@@ -142,7 +190,7 @@
                       class="size-3 animate-spin text-muted-foreground"
                     />
                     <span class="text-xs text-muted-foreground"
-                      >Please wait...</span
+                      >Please wait</span
                     >
                   </div>
                 {/if}
@@ -166,10 +214,45 @@
           </Card.Header>
           <Separator />
           <Card.Content>
-            <DocumentAiPrediction {document} />
+            {#if document.status == "success"}
+              <DocumentAiPrediction {document} />
+            {:else if ["failed", "pending", "inProgress"].includes(document.status)}
+              <Empty.Root>
+                <Empty.Header>
+                  <Empty.Media variant="icon">
+                    {#if isProcessing}
+                      <LoaderCircleIcon class="animate-spin" />
+                    {:else}
+                      <BrainIcon />
+                    {/if}
+                  </Empty.Media>
+                  <Empty.Title class="text-base font-bold">
+                    {isProcessing ? "Please wait" : "No reviews"}
+                  </Empty.Title>
+                  <Empty.Description class="text-xs">
+                    {isProcessing
+                      ? "Server still processing to generate result."
+                      : "Review is not found. Please do rebuild to generating result."}
+                  </Empty.Description>
+                </Empty.Header>
+              </Empty.Root>
+            {/if}
           </Card.Content>
         </Card.Root>
       </div>
     </div>
+    <DocumentRenameDialog
+      {document}
+      open={showRenameDialog}
+      onOpenChange={(v) => (showRenameDialog = v)}
+      isRenaming={updateMutation.isPending}
+      onRename={handleRename}
+    />
+    <DocumentRebuildDialog
+      open={showRebuildDialog}
+      onOpenChange={(v) => (showRebuildDialog = v)}
+      onRebuild={handleRebuild}
+      rebuilding={rebuildMutation.isPending}
+    />
   {/if}
 </div>

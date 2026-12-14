@@ -1,6 +1,8 @@
 import type {
   CreateDocument,
   DocumentsParams,
+  RebuildDocument,
+  UpdateDocument,
 } from "#lib/module/document/schema.ts";
 import { documentService } from "#lib/module/document/service.ts";
 import { createMutation, createQuery } from "@tanstack/svelte-query";
@@ -21,6 +23,28 @@ export function useCreateDocument() {
     mutationKey: ["create-document"],
     mutationFn: async (data: CreateDocument) => {
       return await documentService.create(data);
+    },
+  }));
+
+  return { mutation };
+}
+
+export function useUpdateDocument() {
+  const mutation = createMutation(() => ({
+    mutationKey: ["update-document"],
+    mutationFn: async (data: UpdateDocument) => {
+      return await documentService.update(data);
+    },
+  }));
+
+  return { mutation };
+}
+
+export function useRebuildDocument() {
+  const mutation = createMutation(() => ({
+    mutationKey: ["rebuild-document"],
+    mutationFn: async (data: RebuildDocument) => {
+      return await documentService.rebuild(data);
     },
   }));
 

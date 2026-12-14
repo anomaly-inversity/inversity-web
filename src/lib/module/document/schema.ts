@@ -13,3 +13,12 @@ export interface CreateDocument {
   title: string;
   filePath: string;
 }
+
+export interface UpdateDocument {
+  id: string;
+  title: string;
+}
+
+export interface RebuildDocument {
+  id: string;
+}

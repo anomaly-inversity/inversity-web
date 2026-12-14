@@ -17,7 +17,10 @@
   {#each documents as document (document.id)}
     <div class="rounded-lg bg-muted/35 p-3">
       <div class="flex items-center gap-2">
-        <a href="/doc/{document.id}" class="flex flex-1 items-center gap-2">
+        <a
+          href="/doc/{document.id}"
+          class="flex min-w-0 flex-1 items-center gap-2"
+        >
           <img
             src={document.filePath.endsWith(".pdf")
               ? "/image/icon/pdf.png"
@@ -25,7 +28,7 @@
             alt={document.title}
             class="size-4"
           />
-          <div class="flex-1 truncate">
+          <div class="flex-1 truncate min-w-0">
             {document.title}
           </div>
         </a>
