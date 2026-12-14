@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { BACKEND_URL } from "$app/env/public";
   import { page } from "$app/state";
   import DocumentActions from "#lib/components/main/document/document-actions.svelte";
   import DocumentViewer from "#lib/components/main/document/document-viewer.svelte";
@@ -6,15 +7,55 @@
   import Separator from "#lib/components/ui/separator/separator.svelte";
   import { useGetDocumentDetail } from "#lib/module/document/hook.ts";
   import { formatDate } from "#lib/utils/format.ts";
-  import { DotIcon } from "@lucide/svelte";
+  import { CircleCheckIcon, DotIcon, LoaderCircleIcon } from "@lucide/svelte";
   import { documentStatusIndicatorBg } from "#lib/constant/document.ts";
   import { storageUrl } from "#lib/utils/storage.ts";
   import DocumentAiPrediction from "#lib/components/main/document/detail/document-ai-prediction.svelte";
+  import type { Document } from "#lib/type/entity.js";
+  import Progress from "#lib/components/ui/progress/progress.svelte";
 
   const id = page.params.id;
   const { query } = useGetDocumentDetail({ documentId: id });
 
-  const document = $derived(query.data?.data?.document);
+  let document = $state<Document | null>(null);
+  let events = $state<any[]>([]);
+  let progress = $state<number>(0);
+
+  $effect(() => {
+    if (query.data?.data?.document) document = query.data?.data?.document;
+  });
+
+  $effect(() => {
+    if (!document) return;
+
+    const ws = new WebSocket(`${BACKEND_URL}/document/${document.id}/job`);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ message: "Client connected" }));
+    };
+    ws.onmessage = (e) => {
+      if (!document) return;
+
+      try {
+        const data = JSON.parse(e.data);
+        document.status = data.status;
+        events = data.events;
+        progress = data.progress;
+
+        if (data.progress == 100) {
+          query.refetch();
+          setTimeout(() => {
+            events = [];
+          }, 3000);
+        }
+      } catch (_) {
+        //
+      }
+    };
+
+    return () => {
+      ws.close();
+    };
+  });
 
   $effect(() => {
     if (query.error) {
@@ -65,8 +106,39 @@
           </Card.Content>
         </Card.Root>
       </div>
-      <div class="w-full lg:w-sm">
-        <Card.Root class="h-full">
+      <div class="w-full lg:w-sm flex flex-col gap-3">
+        {#if events.length > 0}
+          <Card.Root>
+            <Card.Header>
+              <Card.Title>
+                <div class="flex items-center justify-between">
+                  <div class="text-base font-semibold">Document Process</div>
+                  {#if progress < 100}
+                    <LoaderCircleIcon
+                      class="animate-spin text-primary size-4"
+                    />
+                  {/if}
+                </div>
+              </Card.Title>
+            </Card.Header>
+            <Card.Content>
+              <div class="flex items-center justify-between mb-1">
+                <div class="text-xs text-muted-foreground">Processing...</div>
+                <div class="text-xs text-muted-foreground">{progress}%</div>
+              </div>
+              <Progress max={100} min={0} class="w-full" value={progress} />
+              <div class="mt-3 flex-col flex gap-1">
+                {#each events as event, i (i)}
+                  <div class="flex items-center gap-2">
+                    <CircleCheckIcon class="size-3 text-primary" />
+                    <span class="text-xs">{event?.message}</span>
+                  </div>
+                {/each}
+              </div>
+            </Card.Content>
+          </Card.Root>
+        {/if}
+        <Card.Root class="flex-1">
           <Card.Header>
             <Card.Title>
               <div class="flex items-center justify-between">

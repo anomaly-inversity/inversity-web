@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import type { Snippet } from "svelte";
   import * as DropdownMenu from "../ui/dropdown-menu";
   import {
@@ -38,11 +39,17 @@
       </div>
     </DropdownMenu.Label>
     <DropdownMenu.Separator />
-    <DropdownMenu.Item onclick={() => goto("/")}>
+    <DropdownMenu.Item
+      onclick={() => goto("/")}
+      class={page.route.id == "/" ? "text-primary!" : ""}
+    >
       <HouseIcon />
       Home
     </DropdownMenu.Item>
-    <DropdownMenu.Item onclick={() => goto("/doc")}>
+    <DropdownMenu.Item
+      onclick={() => goto("/doc")}
+      class={page.route.id == "/doc" ? "text-primary!" : ""}
+    >
       <GalleryVerticalEndIcon />
       Dashboard
     </DropdownMenu.Item>
