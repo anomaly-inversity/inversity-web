@@ -276,6 +276,7 @@
       open={showDeleteDialog}
       onOpenChange={(v) => (showDeleteDialog = v)}
       confirmText={deleteMutation.isPending ? "Deleting..." : "Delete"}
+      confirmVariant="destructive"
       onConfirm={handleDelete}
       loading={deleteMutation.isPending}
     />

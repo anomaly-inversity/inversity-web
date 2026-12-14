@@ -70,5 +70,6 @@
   open={showLogoutDialog}
   onOpenChange={(v) => (showLogoutDialog = v)}
   confirmText="Logout"
+  confirmVariant="destructive"
   onConfirm={handleLogout}
 ></ConfirmDialog>

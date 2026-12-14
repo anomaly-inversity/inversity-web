@@ -1,5 +1,7 @@
 <script lang="ts">
-  import Button from "#lib/components/ui/button/button.svelte";
+  import Button, {
+    type ButtonVariant,
+  } from "#lib/components/ui/button/button.svelte";
   import * as Dialog from "#lib/components/ui/dialog";
 
   interface Props {
@@ -8,6 +10,7 @@
     title: string;
     description: string;
     confirmText?: string;
+    confirmVariant?: ButtonVariant;
     onConfirm?: () => void;
     loading?: boolean;
   }
@@ -20,6 +23,7 @@
     onConfirm,
     loading,
     confirmText,
+    confirmVariant,
   }: Props = $props();
 </script>
 
@@ -37,8 +41,11 @@
         type="button"
         onclick={() => onOpenChange?.(false)}>Cancel</Button
       >
-      <Button type="button" onclick={onConfirm} disabled={loading}
-        >{confirmText || "Confirm"}</Button
+      <Button
+        type="button"
+        variant={confirmVariant}
+        onclick={onConfirm}
+        disabled={loading}>{confirmText || "Confirm"}</Button
       >
     </div>
   </Dialog.Content>
