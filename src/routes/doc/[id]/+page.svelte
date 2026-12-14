@@ -123,7 +123,9 @@
             </Card.Header>
             <Card.Content>
               <div class="flex items-center justify-between mb-1">
-                <div class="text-xs text-muted-foreground">Processing...</div>
+                <div class="text-xs text-muted-foreground">
+                  {progress < 100 ? "Processing..." : "Processed"}
+                </div>
                 <div class="text-xs text-muted-foreground">{progress}%</div>
               </div>
               <Progress max={100} min={0} class="w-full" value={progress} />
@@ -134,6 +136,12 @@
                     <span class="text-xs">{event?.message}</span>
                   </div>
                 {/each}
+                {#if progress < 100}
+                  <div class="flex items-center gap-2">
+                    <LoaderCircleIcon class="size-3 animate-spin" />
+                    <span class="text-xs">Please wait...</span>
+                  </div>
+                {/if}
               </div>
             </Card.Content>
           </Card.Root>
