@@ -17,7 +17,7 @@
 
 <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
   {#each documents as document (document.id)}
-    <div class="rounded-lg bg-muted/35 p-3">
+    <div class="rounded-lg bg-muted/35 p-3 border border-border/35">
       <div class="flex items-center gap-2">
         <a
           href="/doc/{document.id}"
