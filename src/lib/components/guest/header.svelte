@@ -7,12 +7,25 @@
   import NavUser from "../auth/nav-user.svelte";
   import * as Avatar from "../ui/avatar";
   import { useAuthenticate } from "#lib/module/auth/hook.ts";
+  import ConfirmDialog from "../app/confirm-dialog.svelte";
+  import { goto } from "$app/navigation";
 
   const auth = getAuth();
+  const { signIn, signOut } = useAuthenticate();
 
-  const { signIn } = useAuthenticate();
+  let showLogoutDialog = $state(false);
+
   async function getStarted() {
     await signIn();
+  }
+
+  async function handleLogout() {
+    const res = await signOut();
+    if (res.error) return;
+    goto("/", { replace: true });
+
+    auth.setSession(null);
+    auth.setUser(null);
   }
 </script>
 
@@ -29,7 +42,7 @@
     <div class="flex items-center gap-2">
       <ThemeSwitcher />
       {#if auth.user}
-        <NavUser user={auth.user}>
+        <NavUser user={auth.user} onLogout={() => (showLogoutDialog = true)}>
           {#snippet trigger()}
             <Avatar.Root>
               <Avatar.Fallback class="font-semibold">
@@ -51,3 +64,11 @@
     </div>
   </div>
 </div>
+<ConfirmDialog
+  title="Logout"
+  description="Are you sure to logout? Your session will be terminated!"
+  open={showLogoutDialog}
+  onOpenChange={(v) => (showLogoutDialog = v)}
+  confirmText="Logout"
+  onConfirm={handleLogout}
+></ConfirmDialog>

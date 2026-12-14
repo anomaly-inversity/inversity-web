@@ -26,12 +26,12 @@
   async function initialize() {
     const session = await getSession();
 
-    if (session.error) {
+    if (session?.error) {
       return;
     }
 
-    authCtx.session = session.data;
-    canGetProfile = true;
+    authCtx.session = session?.data;
+    canGetProfile = !!session?.data;
   }
 
   setAuth(authCtx);

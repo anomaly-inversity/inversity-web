@@ -2,17 +2,23 @@ import { auth } from "#lib/utils/auth.ts";
 
 export function useAuthenticate() {
   const signIn = async function () {
-    const { origin } = window.location;
-
     const data = await auth.signIn.social({
       provider: "google",
-      callbackURL: `${origin}/doc`,
+      callbackURL: `${window.location.origin}/doc`,
     });
 
     return data;
   };
 
-  return { signIn };
+  const signOut = async function () {
+    const data = await auth.signOut({
+      callbackURL: `${window.location.origin}/`,
+    });
+
+    return data;
+  };
+
+  return { signIn, signOut };
 }
 
 export function useGetSession() {
