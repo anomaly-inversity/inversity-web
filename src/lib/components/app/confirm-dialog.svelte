@@ -1,24 +1,35 @@
 <script lang="ts">
   import Button from "#lib/components/ui/button/button.svelte";
-  import * as Dialog from "../../ui/dialog";
+  import * as Dialog from "#lib/components/ui/dialog";
 
   interface Props {
     open?: boolean;
     onOpenChange?: (v: boolean) => void;
-    onRebuild?: () => void;
-    rebuilding?: boolean;
+    title: string;
+    description: string;
+    confirmText?: string;
+    onConfirm?: () => void;
+    loading?: boolean;
   }
 
-  let { open, onOpenChange, onRebuild, rebuilding }: Props = $props();
+  let {
+    title,
+    description,
+    open,
+    onOpenChange,
+    onConfirm,
+    loading,
+    confirmText,
+  }: Props = $props();
 </script>
 
 <Dialog.Root {open} {onOpenChange}>
   <Dialog.Content>
     <Dialog.Header>
-      <Dialog.Title>Rebuild Document</Dialog.Title>
+      <Dialog.Title>{title}</Dialog.Title>
     </Dialog.Header>
     <Dialog.Description>
-      Are you sure to rebuild this document? It's related data will be reset!
+      {description}
     </Dialog.Description>
     <div class="flex items-center justify-end gap-2">
       <Button
@@ -26,8 +37,8 @@
         type="button"
         onclick={() => onOpenChange?.(false)}>Cancel</Button
       >
-      <Button type="button" onclick={onRebuild} disabled={rebuilding}
-        >{rebuilding ? "Rebuilding..." : "Rebuild"}</Button
+      <Button type="button" onclick={onConfirm} disabled={loading}
+        >{confirmText || "Confirm"}</Button
       >
     </div>
   </Dialog.Content>

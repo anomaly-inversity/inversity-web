@@ -23,8 +23,8 @@
   import type { Document } from "#lib/type/entity.js";
   import Progress from "#lib/components/ui/progress/progress.svelte";
   import DocumentRenameDialog from "#lib/components/main/document/document-rename-dialog.svelte";
-  import DocumentRebuildDialog from "#lib/components/main/document/document-rebuild-dialog.svelte";
   import * as Empty from "#lib/components/ui/empty/index.ts";
+  import ConfirmDialog from "#lib/components/app/confirm-dialog.svelte";
 
   const id = page.params.id;
   const { query } = useGetDocumentDetail({ documentId: id });
@@ -248,11 +248,14 @@
       isRenaming={updateMutation.isPending}
       onRename={handleRename}
     />
-    <DocumentRebuildDialog
+    <ConfirmDialog
+      title="Rebuild Document"
+      description="Are you sure to rebuild this document? It's related data will be resetted!"
       open={showRebuildDialog}
       onOpenChange={(v) => (showRebuildDialog = v)}
-      onRebuild={handleRebuild}
-      rebuilding={rebuildMutation.isPending}
+      confirmText={rebuildMutation.isPending ? "Rebuilding..." : "Rebuild"}
+      onConfirm={handleRebuild}
+      loading={rebuildMutation.isPending}
     />
   {/if}
 </div>

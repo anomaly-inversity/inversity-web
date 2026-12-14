@@ -1,15 +1,17 @@
 <script lang="ts">
   import { documentStatusIndicatorBg } from "#lib/constant/document.ts";
-  import type { Document } from "#lib/type/entity.js";
   import { formatBytes, formatDate } from "#lib/utils/format.ts";
   import * as Table from "../../ui/table";
   import DocumentActions from "./document-actions.svelte";
+  import type { DocumentDetailLayoutProps } from "./type/document-layout";
 
-  interface Props {
-    documents: Document[];
-  }
-
-  let { documents }: Props = $props();
+  let {
+    documents,
+    onRename,
+    onDelete,
+    onSeeDetail,
+    onDownload,
+  }: DocumentDetailLayoutProps = $props();
 </script>
 
 <Table.Root>
@@ -56,7 +58,12 @@
             : "-"}</Table.Cell
         >
         <Table.Cell class="text-right">
-          <DocumentActions />
+          <DocumentActions
+            onRename={() => onRename?.(document)}
+            onDownload={() => onDownload?.(document)}
+            onSeeDetail={() => onSeeDetail?.(document)}
+            onDelete={() => onDelete?.(document)}
+          />
         </Table.Cell>
       </Table.Row>
     {/each}

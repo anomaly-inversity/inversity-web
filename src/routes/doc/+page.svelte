@@ -1,11 +1,19 @@
 <script lang="ts">
+  import DocumentRenameDialog from "#lib/components/main/document/document-rename-dialog.svelte";
   import DocumentsActions from "#lib/components/main/document/documents-actions.svelte";
   import DocumentsGridLayout from "#lib/components/main/document/documents-grid-layout.svelte";
   import DocumentsListLayout from "#lib/components/main/document/documents-list-layout.svelte";
+  import type { DocumentDetailLayoutProps } from "#lib/components/main/document/type/document-layout.js";
   import { Button } from "#lib/components/ui/button";
   import { ButtonGroup } from "#lib/components/ui/button-group/index.ts";
   import * as Empty from "#lib/components/ui/empty";
-  import { useGetDocuments } from "#lib/module/document/hook.ts";
+  import {
+    useGetDocuments,
+    useUpdateDocument,
+  } from "#lib/module/document/hook.ts";
+  import type { Document } from "#lib/type/entity.js";
+  import { storageUrl } from "#lib/utils/storage.ts";
+  import { goto } from "$app/navigation";
   import {
     CheckIcon,
     FolderCodeIcon,
@@ -13,6 +21,7 @@
     LayoutListIcon,
     type LucideIcon,
   } from "@lucide/svelte";
+  import type { Component } from "svelte";
 
   type Layout = "list" | "grid";
   const layouts: [Layout, LucideIcon][] = [
@@ -31,10 +40,44 @@
 
   let orderBy = $state<string>("name-asc");
   let dateRange = $state<string>();
+  let renamedDocument = $state<Document | null>(null);
+  let documents = $state<Document[]>([]);
 
   const { query } = $derived(
     useGetDocuments({ orderBy: orderBy as any, dateRange }),
   );
+  const { mutation: updateMutation } = useUpdateDocument();
+
+  function handleSeeDetail(document: Document) {
+    goto(`/doc/${document.id}`);
+  }
+
+  function handleDownload(document: Document) {
+    const a = window.document.createElement("a");
+    a.href = storageUrl(document.filePath);
+    a.target = "_blank";
+    a.click();
+  }
+
+  async function handleRename(val: any) {
+    if (renamedDocument) {
+      await updateMutation.mutateAsync({
+        id: renamedDocument.id,
+        title: val.title,
+      });
+      documents = documents.map((d) => {
+        if (d.id == renamedDocument?.id) {
+          d.title = val.title;
+        }
+        return d;
+      });
+      renamedDocument = null;
+    }
+  }
+
+  $effect(() => {
+    documents = query.data?.data?.documents || [];
+  });
 
   $effect.pre(() => {
     const savedLayout = localStorage.getItem("layout");
@@ -47,7 +90,12 @@
     localStorage.setItem("layout", layout);
   });
 
-  const documents = $derived(query.data?.data?.documents || []);
+  const layoutMap: Record<Layout, Component<DocumentDetailLayoutProps>> = {
+    grid: DocumentsGridLayout,
+    list: DocumentsListLayout,
+  };
+
+  let RenderedLayout = $derived(layoutMap[layout]);
 </script>
 
 <div class="mx-auto flex w-6xl max-w-full flex-1 flex-col p-4 px-4! md:p-10">
@@ -88,10 +136,21 @@
       </Empty.Root>
     {/if}
 
-    {#if layout == "list"}
-      <DocumentsListLayout {documents} />
-    {:else if layout == "grid"}
-      <DocumentsGridLayout {documents} />
-    {/if}
+    <RenderedLayout
+      {documents}
+      onSeeDetail={handleSeeDetail}
+      onRename={(document) => (renamedDocument = document)}
+      onDownload={handleDownload}
+    />
+
+    <DocumentRenameDialog
+      open={!!renamedDocument}
+      onOpenChange={(v) => {
+        if (!v) renamedDocument = null;
+      }}
+      onRename={handleRename}
+      isRenaming={updateMutation.isPending}
+      document={renamedDocument}
+    />
   </div>
 </div>

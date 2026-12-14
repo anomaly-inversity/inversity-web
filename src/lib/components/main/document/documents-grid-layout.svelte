@@ -1,16 +1,18 @@
 <script lang="ts">
   import { DotIcon } from "@lucide/svelte";
   import DocumentActions from "./document-actions.svelte";
-  import type { Document } from "#lib/type/entity.js";
   import { documentStatusIndicatorBg } from "#lib/constant/document.ts";
   import { formatDate } from "#lib/utils/format.ts";
   import { storageUrl } from "#lib/utils/storage.ts";
+  import type { DocumentDetailLayoutProps } from "./type/document-layout";
 
-  interface Props {
-    documents: Document[];
-  }
-
-  let { documents }: Props = $props();
+  let {
+    documents,
+    onRename,
+    onDownload,
+    onSeeDetail,
+    onDelete,
+  }: DocumentDetailLayoutProps = $props();
 </script>
 
 <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
@@ -32,7 +34,12 @@
             {document.title}
           </div>
         </a>
-        <DocumentActions />
+        <DocumentActions
+          onRename={() => onRename?.(document)}
+          onDownload={() => onDownload?.(document)}
+          onSeeDetail={() => onSeeDetail?.(document)}
+          onDelete={() => onDelete?.(document)}
+        />
       </div>
       <div class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
         <div class="flex items-center gap-1">
