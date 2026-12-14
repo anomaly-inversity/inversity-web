@@ -23,6 +23,7 @@
     const res = await signOut();
     if (res.error) return;
     goto("/", { replace: true });
+    showLogoutDialog = false;
 
     auth.setSession(null);
     auth.setUser(null);
