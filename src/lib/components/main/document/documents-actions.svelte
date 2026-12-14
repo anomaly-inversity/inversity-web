@@ -8,8 +8,8 @@
   const orderByOptions: [string, string][] = [
     ["name-asc", "Name (ASC)"],
     ["name-desc", "Name (DESC)"],
-    ["uploadedAt-asc", "Uploaded At (ASC)"],
-    ["uploadedAt-desc", "Uploaded At (DESC)"],
+    ["uploadedAt-desc", "Newest"],
+    ["uploadedAt-asc", "Oldest"],
   ];
 
   const dateRangeOptions: [string, string][] = [
