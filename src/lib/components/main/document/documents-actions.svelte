@@ -14,7 +14,10 @@
 
   const dateRangeOptions: [string, string][] = [
     [
-      [moment().format("YYYY-MM-DD"), moment().format("YYYY-MM-DD")].join(":"),
+      [
+        moment().format("YYYY-MM-DD"),
+        moment().add(1, "days").format("YYYY-MM-DD"),
+      ].join(":"),
       "Today",
     ],
     [
