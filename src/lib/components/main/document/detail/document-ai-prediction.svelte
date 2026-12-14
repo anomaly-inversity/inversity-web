@@ -18,6 +18,10 @@
 
   let { document }: Props = $props();
   let selectedReviewPerPage = $state<ReviewPerPage | null>(null);
+  const max = {
+    human: 45,
+    mix: 70,
+  };
 
   const aiScore = $derived(document?.aiScore || 0);
   const documentReviewsPerPages = $derived(() => {
@@ -60,9 +64,9 @@
               key: "Probability",
               value: aiScore,
               color:
-                aiScore <= 30
+                aiScore <= max.human
                   ? "oklch(72.3% 0.219 149.579)"
-                  : aiScore <= 60
+                  : aiScore <= max.mix
                     ? "oklch(70.5% 0.213 47.604)"
                     : "oklch(63.7% 0.237 25.331)",
             },
@@ -86,17 +90,18 @@
       </div>
       <div class="flex-1 space-y-2">
         <div
-          class="inline-flex items-center gap-1 rounded-full {aiScore <= 30
+          class="inline-flex items-center gap-1 rounded-full {aiScore <=
+          max.human
             ? 'bg-green-500/10 text-green-500'
-            : aiScore <= 60
+            : aiScore <= max.mix
               ? 'bg-orange-500/10 text-orange-500'
               : 'bg-red-500/10 text-red-500'} px-1.5 py-0.5 text-xs"
         >
           <BotIcon class="size-3" />
           <span class="font-semibold">
-            {aiScore <= 30
+            {aiScore <= max.human
               ? "Likely Human"
-              : aiScore <= 60
+              : aiScore <= max.mix
                 ? "Mix AI/Human"
                 : "Likely AI"}
           </span>
@@ -140,9 +145,9 @@
       <Progress
         value={percentageAI}
         max={100}
-        class="w-full {percentageAI <= 30
+        class="w-full {percentageAI <= max.human
           ? '**:data-[slot=progress-indicator]:bg-green-500'
-          : percentageAI <= 60
+          : percentageAI <= max.mix
             ? '**:data-[slot=progress-indicator]:bg-orange-500'
             : '**:data-[slot=progress-indicator]:bg-red-500'}"
       />
