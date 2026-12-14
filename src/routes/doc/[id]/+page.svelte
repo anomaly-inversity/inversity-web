@@ -138,8 +138,12 @@
                 {/each}
                 {#if progress < 100}
                   <div class="flex items-center gap-2">
-                    <LoaderCircleIcon class="size-3 animate-spin" />
-                    <span class="text-xs">Please wait...</span>
+                    <LoaderCircleIcon
+                      class="size-3 animate-spin text-muted-foreground"
+                    />
+                    <span class="text-xs text-muted-foreground"
+                      >Please wait...</span
+                    >
                   </div>
                 {/if}
               </div>
