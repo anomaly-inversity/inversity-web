@@ -1,5 +1,6 @@
 import type {
   CreateDocument,
+  DeleteDocument,
   DocumentsParams,
   RebuildDocument,
   UpdateDocument,
@@ -45,6 +46,17 @@ export function useRebuildDocument() {
     mutationKey: ["rebuild-document"],
     mutationFn: async (data: RebuildDocument) => {
       return await documentService.rebuild(data);
+    },
+  }));
+
+  return { mutation };
+}
+
+export function useDeleteDocument() {
+  const mutation = createMutation(() => ({
+    mutationKey: ["delete-document"],
+    mutationFn: async (data: DeleteDocument) => {
+      return await documentService.delete(data);
     },
   }));
 

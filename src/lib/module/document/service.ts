@@ -3,6 +3,7 @@ import type { Success } from "#lib/type/api.js";
 import type { Document } from "#lib/type/entity.js";
 import type {
   CreateDocument,
+  DeleteDocument,
   DocumentsParams,
   RebuildDocument,
   UpdateDocument,
@@ -41,6 +42,12 @@ export const documentService = {
   async getDetail(documentId: string) {
     const res = await api.client.get<Success<{ document: Document }>>(
       `/document/${documentId}`,
+    );
+    return res.data;
+  },
+  async delete(data: DeleteDocument) {
+    const res = await api.client.delete<Success<{ document?: Document }>>(
+      `/document/${data.id}`,
     );
     return res.data;
   },

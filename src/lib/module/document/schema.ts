@@ -22,3 +22,7 @@ export interface UpdateDocument {
 export interface RebuildDocument {
   id: string;
 }
+
+export interface DeleteDocument {
+  id: string;
+}

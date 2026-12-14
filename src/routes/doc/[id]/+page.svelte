@@ -6,6 +6,7 @@
   import * as Card from "#lib/components/ui/card/index.ts";
   import Separator from "#lib/components/ui/separator/separator.svelte";
   import {
+    useDeleteDocument,
     useGetDocumentDetail,
     useRebuildDocument,
     useUpdateDocument,
@@ -25,17 +26,20 @@
   import DocumentRenameDialog from "#lib/components/main/document/document-rename-dialog.svelte";
   import * as Empty from "#lib/components/ui/empty/index.ts";
   import ConfirmDialog from "#lib/components/app/confirm-dialog.svelte";
+  import { goto } from "$app/navigation";
 
   const id = page.params.id;
   const { query } = useGetDocumentDetail({ documentId: id });
   const { mutation: rebuildMutation } = useRebuildDocument();
   const { mutation: updateMutation } = useUpdateDocument();
+  const { mutation: deleteMutation } = useDeleteDocument();
 
   let document = $state<Document | null>(null);
   let events = $state<any[]>([]);
   let progress = $state<number>(0);
   let showRenameDialog = $state(false);
   let showRebuildDialog = $state(false);
+  let showDeleteDialog = $state(false);
   let isProcessing = $derived(
     ["pending", "inProgress"].includes(document?.status || "pending"),
   );
@@ -44,6 +48,14 @@
     if (document) {
       await rebuildMutation.mutateAsync({ id: document.id });
       showRebuildDialog = false;
+    }
+  }
+
+  async function handleDelete() {
+    if (document) {
+      await deleteMutation.mutateAsync({ id: document.id });
+      showDeleteDialog = false;
+      goto("/doc", { replace: true });
     }
   }
 
@@ -125,6 +137,7 @@
           inDetail
           onRebuild={() => (showRebuildDialog = true)}
           onRename={() => (showRenameDialog = true)}
+          onDelete={() => (showDeleteDialog = true)}
           onDownload={handleDownload}
         />
       </div>
@@ -256,6 +269,15 @@
       confirmText={rebuildMutation.isPending ? "Rebuilding..." : "Rebuild"}
       onConfirm={handleRebuild}
       loading={rebuildMutation.isPending}
+    />
+    <ConfirmDialog
+      title="Delete Document"
+      description="Are you sure want to delete this document?"
+      open={showDeleteDialog}
+      onOpenChange={(v) => (showDeleteDialog = v)}
+      confirmText={deleteMutation.isPending ? "Deleting..." : "Delete"}
+      onConfirm={handleDelete}
+      loading={deleteMutation.isPending}
     />
   {/if}
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ConfirmDialog from "#lib/components/app/confirm-dialog.svelte";
   import DocumentRenameDialog from "#lib/components/main/document/document-rename-dialog.svelte";
   import DocumentsActions from "#lib/components/main/document/documents-actions.svelte";
   import DocumentsGridLayout from "#lib/components/main/document/documents-grid-layout.svelte";
@@ -8,9 +9,12 @@
   import { ButtonGroup } from "#lib/components/ui/button-group/index.ts";
   import * as Empty from "#lib/components/ui/empty";
   import {
+    useCreateDocument,
+    useDeleteDocument,
     useGetDocuments,
     useUpdateDocument,
   } from "#lib/module/document/hook.ts";
+  import { useRequestPresignedUrlStorage } from "#lib/module/storage/hook.ts";
   import type { Document } from "#lib/type/entity.js";
   import { storageUrl } from "#lib/utils/storage.ts";
   import { goto } from "$app/navigation";
@@ -21,6 +25,7 @@
     LayoutListIcon,
     type LucideIcon,
   } from "@lucide/svelte";
+  import { useQueryClient } from "@tanstack/svelte-query";
   import type { Component } from "svelte";
 
   type Layout = "list" | "grid";
@@ -28,25 +33,71 @@
     ["grid", LayoutGridIcon],
     ["list", LayoutListIcon],
   ];
+  const queryClient = useQueryClient();
 
   let layout = $state<Layout>("grid");
+
+  let orderBy = $state<string>("name-asc");
+  let dateRange = $state<string>();
+  let renamedDocument = $state<Document | null>(null);
+  let deletedDocument = $state<Document | null>(null);
+  let documents = $state<Document[]>([]);
+
+  const { query } = $derived(
+    useGetDocuments({ orderBy: orderBy as any, dateRange }),
+  );
+  const { mutation: requestPresignedURLMutation } =
+    useRequestPresignedUrlStorage();
+  const { mutation: updateMutation } = useUpdateDocument();
+  const { mutation: createMutation } = useCreateDocument();
+  const { mutation: deleteMutation } = useDeleteDocument();
 
   function onAdd() {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".pdf";
     input.click();
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (file) {
+        handleAdd(file);
+      }
+    };
   }
 
-  let orderBy = $state<string>("name-asc");
-  let dateRange = $state<string>();
-  let renamedDocument = $state<Document | null>(null);
-  let documents = $state<Document[]>([]);
+  async function handleAdd(file: File) {
+    const filepath = `file/${file.name}`;
+    const { data } = await requestPresignedURLMutation.mutateAsync({
+      action: "put",
+      key: filepath,
+      contentType: file.type,
+    });
 
-  const { query } = $derived(
-    useGetDocuments({ orderBy: orderBy as any, dateRange }),
-  );
-  const { mutation: updateMutation } = useUpdateDocument();
+    const url = data?.url;
+    if (!url) return;
+
+    await fetch(url, {
+      method: "PUT",
+      headers: {
+        "Content-Type": file.type,
+      },
+      body: file,
+    });
+
+    try {
+      const res = await createMutation.mutateAsync({
+        title: file.name,
+        filePath: filepath,
+      });
+
+      if (!res.data) return;
+
+      queryClient.invalidateQueries({ queryKey: ["get-documents"] });
+      goto(`/doc/${res.data.document.id}`);
+    } catch (err) {
+      //
+    }
+  }
 
   function handleSeeDetail(document: Document) {
     goto(`/doc/${document.id}`);
@@ -72,6 +123,14 @@
         return d;
       });
       renamedDocument = null;
+    }
+  }
+
+  async function handleDelete() {
+    if (deletedDocument) {
+      await deleteMutation.mutateAsync({ id: deletedDocument.id });
+      documents = documents.filter((d) => d.id != deletedDocument?.id);
+      deletedDocument = null;
     }
   }
 
@@ -140,6 +199,7 @@
       {documents}
       onSeeDetail={handleSeeDetail}
       onRename={(document) => (renamedDocument = document)}
+      onDelete={(document) => (deletedDocument = document)}
       onDownload={handleDownload}
     />
 
@@ -151,6 +211,18 @@
       onRename={handleRename}
       isRenaming={updateMutation.isPending}
       document={renamedDocument}
+    />
+
+    <ConfirmDialog
+      title="Delete Document"
+      description="Are you sure want to delete this document?"
+      open={!!deletedDocument}
+      onOpenChange={(v) => {
+        if (!v) deletedDocument = null;
+      }}
+      confirmText={deleteMutation.isPending ? "Deleting..." : "Delete"}
+      onConfirm={handleDelete}
+      loading={deleteMutation.isPending}
     />
   </div>
 </div>
