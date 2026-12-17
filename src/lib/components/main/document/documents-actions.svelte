@@ -12,32 +12,22 @@
     ["uploadedAt-asc", "Oldest"],
   ];
 
+  const today = moment().add(1, "days").format("YYYY-MM-DD");
+
   const dateRangeOptions: [string, string][] = [
+    [[moment().format("YYYY-MM-DD"), today].join(":"), "Today"],
     [
-      [
-        moment().format("YYYY-MM-DD"),
-        moment().add(1, "days").format("YYYY-MM-DD"),
-      ].join(":"),
-      "Today",
-    ],
-    [
-      [
-        moment().subtract(7, "days").format("YYYY-MM-DD"),
-        moment().format("YYYY-MM-DD"),
-      ].join(":"),
+      [moment().subtract(7, "days").format("YYYY-MM-DD"), today].join(":"),
       "Last 7 Days",
     ],
     [
-      [
-        moment().subtract(30, "days").format("YYYY-MM-DD"),
-        moment().format("YYYY-MM-DD"),
-      ].join(":"),
+      [moment().subtract(30, "days").format("YYYY-MM-DD"), today].join(":"),
       "Last 30 Days",
     ],
     [
       [
         moment(new Date(new Date().getFullYear(), 0, 1)).format("YYYY-MM-DD"),
-        moment().format("YYYY-MM-DD"),
+        today,
       ].join(":"),
       "This Year",
     ],

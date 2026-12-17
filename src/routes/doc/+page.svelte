@@ -8,6 +8,7 @@
   import { Button } from "#lib/components/ui/button";
   import { ButtonGroup } from "#lib/components/ui/button-group/index.ts";
   import * as Empty from "#lib/components/ui/empty";
+  import Input from "#lib/components/ui/input/input.svelte";
   import {
     useCreateDocument,
     useDeleteDocument,
@@ -23,6 +24,7 @@
     FolderCodeIcon,
     LayoutGridIcon,
     LayoutListIcon,
+    SearchIcon,
     type LucideIcon,
   } from "@lucide/svelte";
   import { useQueryClient } from "@tanstack/svelte-query";
@@ -42,6 +44,14 @@
   let renamedDocument = $state<Document | null>(null);
   let deletedDocument = $state<Document | null>(null);
   let documents = $state<Document[]>([]);
+  let search = $state<string>("");
+
+  let filteredDocuments = $derived(() => {
+    if (!search) return documents;
+    return documents.filter((d) =>
+      d.title.toLowerCase().includes(search.toLowerCase()),
+    );
+  });
 
   const { query } = $derived(
     useGetDocuments({ orderBy: orderBy as any, dateRange }),
@@ -180,7 +190,16 @@
     <DocumentsActions {onAdd} bind:orderBy bind:dateRange />
   </div>
 
-  <div class="mt-10 flex-1">
+  <div class="mt-3 relative">
+    <div
+      class="absolute top-0 bottom-0 left-0 w-10 flex items-center justify-center text-muted-foreground"
+    >
+      <SearchIcon class="size-4" />
+    </div>
+    <Input bind:value={search} placeholder="Search Document" class="pl-10" />
+  </div>
+
+  <div class="mt-5 flex-1">
     {#if documents.length == 0}
       <Empty.Root>
         <Empty.Header>
@@ -196,7 +215,7 @@
     {/if}
 
     <RenderedLayout
-      {documents}
+      documents={filteredDocuments()}
       onSeeDetail={handleSeeDetail}
       onRename={(document) => (renamedDocument = document)}
       onDelete={(document) => (deletedDocument = document)}
