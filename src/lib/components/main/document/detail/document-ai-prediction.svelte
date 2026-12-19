@@ -3,9 +3,10 @@
   import * as Card from "#lib/components/ui/card/index.ts";
   import * as Dialog from "#lib/components/ui/dialog/index.ts";
   import Progress from "#lib/components/ui/progress/progress.svelte";
+  import { getTheme } from "#lib/context/theme/theme-context.ts";
   import type { Document, DocumentReview } from "#lib/type/entity.js";
   import { BotIcon, ChevronRightIcon } from "@lucide/svelte";
-  import { ArcChart } from "layerchart";
+  import ApexCharts from "apexcharts/full";
 
   interface Props {
     document: Document;
@@ -15,6 +16,11 @@
     page: number;
     reviews: DocumentReview[];
   };
+
+  const theme = getTheme();
+
+  let chartEl: HTMLDivElement;
+  let chart: ApexCharts;
 
   let { document }: Props = $props();
   let selectedReviewPerPage = $state<ReviewPerPage | null>(null);
@@ -52,45 +58,78 @@
   function handleSelect(d: ReviewPerPage) {
     selectedReviewPerPage = d;
   }
+
+  $effect(() => {
+    const format = new Intl.NumberFormat("id-ID", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+    const options: ApexCharts.ApexOptions = {
+      chart: {
+        type: "donut",
+      },
+      colors: ["#ef4444", "#22c55e"],
+      stroke: {
+        show: true,
+        width: 3,
+        colors: [theme.current == "dark" ? "#171717" : "#FFFFFF"],
+      },
+      series: [
+        {
+          name: "Score",
+          data: [
+            {
+              x: "AI",
+              y: format.format(aiScore),
+            },
+            {
+              x: "Human",
+              y: format.format(100 - aiScore),
+            },
+          ],
+        },
+      ],
+      legend: {
+        show: false,
+      },
+      plotOptions: {
+        pie: {
+          donut: {
+            size: "70%",
+          },
+        },
+      },
+    };
+    if (!chart) {
+      chart = new ApexCharts(chartEl, options);
+      chart.render();
+    } else {
+      chart.updateOptions(options);
+    }
+  });
 </script>
 
 <Card.Root>
   <Card.Content>
-    <div class="flex items-center gap-4">
-      <div class="relative" style="width: 80px">
-        <ArcChart
-          data={[
-            {
-              key: "Probability",
-              value: aiScore,
-              color:
-                aiScore <= max.human
-                  ? "oklch(72.3% 0.219 149.579)"
-                  : aiScore <= max.mix
-                    ? "oklch(70.5% 0.213 47.604)"
-                    : "oklch(63.7% 0.237 25.331)",
-            },
-          ]}
-          key="key"
-          value="value"
-          maxValue={100}
-          innerRadius={-8}
-          cornerRadius={5}
-          height={80}
-          width={80}
-        />
-        <div
-          class="absolute top-0 right-0 bottom-0 left-0 flex flex-col items-center justify-center"
-        >
-          <div class="text-lg font-bold">
-            {Math.round(aiScore)}%
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="relative">
+          <div
+            class="absolute top-0 right-0 bottom-0 left-0 flex flex-col items-center justify-center"
+          >
+            <div class="text-lg font-bold">
+              {Math.round(aiScore > 50 ? aiScore : 100 - aiScore)}%
+            </div>
+            <div class="text-muted-foreground text-xs -mt-2">
+              {aiScore > 50 ? "AI" : "Human"}
+            </div>
           </div>
-          <div class="-mt-1 text-xs text-muted-foreground">AI</div>
+          <div class="relative" bind:this={chartEl} style="width: 150px"></div>
         </div>
       </div>
-      <div class="flex-1 space-y-2">
+      <div class="space-y-5 flex-1">
         <div
-          class="inline-flex items-center gap-1 rounded-full {aiScore <=
+          class="inline-flex items-center mt-1 gap-1 rounded-full {aiScore <=
           max.human
             ? 'bg-green-500/10 text-green-500'
             : aiScore <= max.mix
@@ -106,9 +145,20 @@
                 : "Likely AI"}
           </span>
         </div>
-        <p class="text-sm text-muted-foreground">
-          AI probability {aiScore}% - Each predict of paragraphs.
-        </p>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <div class="rounded-full bg-red-500 size-2"></div>
+            <span class="text-xs text-muted-foreground">
+              AI: {aiScore.toFixed(2)}%
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="rounded-full bg-green-500 size-2"></div>
+            <span class="text-xs text-muted-foreground">
+              Human: {(100 - aiScore).toFixed(2)}%
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   </Card.Content>
@@ -122,6 +172,9 @@
     {@const percentageAI =
       d.reviews.map((r) => r.aiScore).reduce((p, c) => p + c) /
       d.reviews.length}
+    {@const percentageHuman = 100 - percentageAI}
+    {@const label = percentageAI > 50 ? "AI" : "Human"}
+    {@const isAI = label.toLowerCase() == "ai"}
     <Card.Root class="gap-1 p-2 cursor-pointer" onclick={() => handleSelect(d)}>
       <div class="flex items-center gap-3">
         <div
@@ -137,9 +190,9 @@
               : "No AI detected sentences"}
           </div>
         </div>
-        <Badge variant={percentageAI > 60 ? "destructive" : "secondary"}
-          >{Math.round(percentageAI)}% AI</Badge
-        >
+        <Badge variant={percentageAI > 60 ? "destructive" : "secondary"}>
+          {Math.round(isAI ? percentageAI : percentageHuman)}% {label}
+        </Badge>
         <ChevronRightIcon class="size-4 text-muted-foreground" />
       </div>
       <Progress
@@ -171,15 +224,18 @@
       <div class="max-h-96 overflow-y-auto -m-3 p-3">
         <div class="flex flex-col gap-3">
           {#each selectedReviewPerPage.reviews as r}
+            {@const label = r.aiScore > 50 ? "AI" : "Human"}
+            {@const isAI = label.toLowerCase() == "ai"}
             <Card.Root>
               <Card.Content>
                 <div class="flex justify-between gap-3">
                   <div class="text-sm text-muted-foregroun">
                     {r.sentence}
                   </div>
-                  <Badge variant={r.aiScore > 60 ? "destructive" : "secondary"}
-                    >AI {Math.round(r.aiScore)}%</Badge
-                  >
+                  <Badge variant={r.aiScore > 60 ? "destructive" : "secondary"}>
+                    {label}
+                    {Math.round(isAI ? r.aiScore : 100 - r.aiScore)}%
+                  </Badge>
                 </div>
               </Card.Content>
             </Card.Root>

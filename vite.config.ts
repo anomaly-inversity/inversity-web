@@ -20,6 +20,6 @@ export default defineConfig({
     }),
   ],
   ssr: {
-    noExternal: ["bits-ui", "@embedpdf", "layerchart", "@tanstack"],
+    noExternal: ["bits-ui", "@embedpdf", "@tanstack"],
   },
 });

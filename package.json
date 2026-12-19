@@ -41,6 +41,7 @@
     "@embedpdf/svelte": "^3.6.0",
     "@tanstack/svelte-form": "^1.33.6",
     "@tanstack/svelte-query": "^6.4.10",
+    "apexcharts": "^8.10.1",
     "axios": "^1.22.0",
     "better-auth": "^1.7.30",
     "layerchart": "^2.16.0",

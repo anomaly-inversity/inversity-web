@@ -123,7 +123,7 @@
   {#if document}
     <div class="mb-5">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
           <img
             src={document.filePath.endsWith(".pdf")
               ? "/image/icon/pdf.png"
@@ -131,7 +131,9 @@
             alt=""
             class="size-5"
           />
-          <div class="text-2xl font-semibold">{document.title}</div>
+          <div class="text-2xl font-semibold truncate flex-1 min-w-0">
+            {document.title}
+          </div>
         </div>
         <DocumentActions
           inDetail
@@ -202,9 +204,9 @@
                     <LoaderCircleIcon
                       class="size-3 animate-spin text-muted-foreground"
                     />
-                    <span class="text-xs text-muted-foreground"
-                      >Please wait</span
-                    >
+                    <span class="text-xs text-muted-foreground">
+                      Please wait
+                    </span>
                   </div>
                 {/if}
               </div>
